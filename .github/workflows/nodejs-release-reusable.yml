@@ -59,10 +59,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Create tag
-        id: create-tag
+      - name: Check version
+        id: check-version
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           NEW_VERSION=$(jq -r '.version' package.json)
@@ -72,11 +71,6 @@ jobs:
             exit 1
           fi
 
-          gh auth setup-git
-          git config user.name "${GITHUB_ACTOR}"
-          git config user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
-          git tag "${NEW_VERSION_TAG}"
-          git push origin "${NEW_VERSION_TAG}"
           echo "new-tag=${NEW_VERSION_TAG}" >> "${GITHUB_OUTPUT}"
 
       - name: Publish to npm registry
@@ -91,7 +85,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           DRAFT_RELEASE: ${{ inputs.draft }}
-          NEW_TAG: ${{ steps.create-tag.outputs.new-tag }}
+          NEW_TAG: ${{ steps.check-version.outputs.new-tag }}
         run: |
           notes_file="${RUNNER_TEMP}/notes.txt"
           echo "See the [changelog](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${NEW_TAG}/CHANGELOG.md) for details." >> "${notes_file}"
@@ -111,7 +105,7 @@ jobs:
             options=''
           fi
 
-          gh release create "${NEW_TAG}" --title "${NEW_TAG}" --notes-file "${notes_file}" ${options}
+          gh release create "${NEW_TAG}" --target "${GITHUB_SHA}" --title "${NEW_TAG}" --notes-file "${notes_file}" ${options}
 
           release_url=$(gh release view "${NEW_TAG}" --json 'url' --jq '.url')
 
@@ -125,7 +119,7 @@ jobs:
         if: ${{ !inputs.draft && inputs.update-semver-tag }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          NEW_TAG: ${{ steps.create-tag.outputs.new-tag }}
+          NEW_TAG: ${{ steps.check-version.outputs.new-tag }}
         run: |
           # Extract the major version from the tag, e.g., "v1.2.3" -> "v1"
           MAJOR_VERSION_TAG=${NEW_TAG:0:2}
