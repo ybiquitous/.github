@@ -4,8 +4,6 @@ updates:
     directory: "/"
     schedule:
       interval: monthly
-    cooldown:
-      default-days: 7
     groups:
       dev-deps:
         dependency-type: development
@@ -13,5 +11,3 @@ updates:
     directory: "/"
     schedule:
       interval: monthly
-    cooldown:
-      default-days: 7
