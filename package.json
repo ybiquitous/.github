@@ -24,9 +24,9 @@
     "test:snapshot": "node --test --test-update-snapshots"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.0.1",
-    "prettier": "^3.9.10"
+    "prettier": "^3.10.1"
   },
   "commitlint": {
     "extends": "@commitlint/config-conventional",
